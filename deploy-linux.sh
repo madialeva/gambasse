@@ -11,7 +11,8 @@ set -euo pipefail
 # It builds with the release preset (CMakePresets.json): GCC 16 and Qt 6.12 from
 # toolchain-cpp, next to the repository (its gcc and qt components). The plugins
 # and QML modules come from the same Qt the build used, and GCC 16's libstdc++,
-# newer than the system's, travels in lib/. Requires cmake, ninja, patchelf, ldd and objdump.
+# newer than the system's, travels in lib/. Requires cmake, ninja, patchelf, ldd,
+# readelf and objdump.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -28,7 +29,7 @@ PKG_NAME="gambasse-$VERSION-linux-x86_64"
 PKG_DIR="$DEPLOY_DIR/$PKG_NAME"
 LIB_DIR="$PKG_DIR/lib"
 
-for tool in cmake ninja patchelf ldd objdump; do
+for tool in cmake ninja patchelf ldd readelf objdump; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "[ERROR] $tool is not in PATH"
     exit 1
@@ -148,7 +149,18 @@ while read -r soname path; do
 done < <(sort -u "$deps_file")
 echo "      $bundled libraries bundled"
 
-# Make every ELF object look for its libraries in lib/, wherever it sits.
+# Make every ELF object that needs a bundled library look for it in lib/,
+# wherever it sits. An object that needs only libraries of the system is left
+# untouched: patchelf rewrites the whole file, and patchelf 0.15 (EL9's) breaks
+# GCC 16.2.1's libstdc++, whose code comes before its dynamic tables, so that it
+# crashes when it is loaded.
+needs_bundled() {
+  local soname
+  while read -r soname; do
+    [[ -f "$LIB_DIR/$soname" ]] && return 0
+  done < <(LC_ALL=C readelf -d "$1" | sed -n -E 's/.*\(NEEDED\).*\[(.*)\]/\1/p')
+  return 1
+}
 set_runpath() {
   local file="$1" dir rel
   dir="$(dirname "$file")"
@@ -161,7 +173,9 @@ set_runpath() {
 }
 patchelf --set-rpath '$ORIGIN/lib' "$PKG_DIR/$APP"
 while IFS= read -r so; do
-  set_runpath "$so"
+  if needs_bundled "$so"; then
+    set_runpath "$so"
+  fi
 done < <(find "$LIB_DIR" -type f \( -name '*.so' -o -name '*.so.*' \))
 
 echo "[6/6] Creating archive..."

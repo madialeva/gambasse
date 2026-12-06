@@ -10,23 +10,33 @@ and column names is still supported through the embedded migration patches (see
 Persistent compatibility below).
 
 Use Qt Quick (QML), CMake (3.25+) with the presets of `CMakePresets.json`,
-Ninja, C++26, GCC 16.2.0 built from the GNU sources and Qt 6.12.0. The project
-builds none of its toolchain: it comes from
-[toolchain-cpp](https://github.com/madialeva/toolchain-cpp) `v0.2.0`, cloned
+Ninja, C++26, GCC 16.2.1 and Qt 6.12.0. The project builds none of its
+toolchain: it comes from
+[toolchain-cpp](https://github.com/madialeva/toolchain-cpp) `v0.3.0`, cloned
 next to the repository (`../toolchain-cpp`), with its components `gcc qt` (the
-native build, the tests, the Linux package and the CI), `qt-static` (the
-self-contained Linux executable) and `gcc-mingw qt-mingw` (the cross compiler
-and the static Qt of the Windows executable), installed in
-`../toolchain-cpp/software`. The presets name them from `${sourceParentDir}`
-and the scripts from `SOFTWARE_DIR`, with no environment variables. Qt is 6.12 everywhere (CMake
+native build, the tests, the Linux package and the CI), `qt-static-x86-64`
+(the self-contained Linux executable, for any x86-64 CPU; its `qt-static` kit
+is for `x86-64-v2` and is not used) and `gcc-mingw qt-mingw` (the cross
+compiler and the static Qt of the Windows executable), installed in
+`../toolchain-cpp/software`. Its `gcc` is built, for the x86-64 baseline, from
+the sources of the system's `gcc-toolset-16` (Oracle Linux 9), which the
+developer installs first with `dnf` and which only builds it. The presets name
+them from `${sourceParentDir}` and the scripts from `SOFTWARE_DIR`, with no
+environment variables. Qt is 6.12 everywhere (CMake
 requires it; the CI installs it with the same component): never add code paths
 or workarounds for other Qt versions. The configure step rejects any compiler
 older than GCC 16, the MinGW of the Qt kits included: Windows is only built
-from Linux, with the cross compiler. Moving to another toolchain-cpp version
-changes together `TOOLCHAIN_CPP_REF` in the CI, the prefixes of the presets if
-they change (a MAJOR version of toolchain-cpp), the CI image tag if it brings
-another GCC (the CI checks the image against toolchain-cpp's `versions.sh`),
-the developer documentation (`docs/README-DEVELOPER.md`) and this file. Do
+from Linux, with the cross compiler. The CI runs in an `oraclelinux:9`
+container whose compiler is that toolset itself, at the release `versions.sh`
+pins (`GCC_TOOLSET`, `GCC_VERSION`, `GCC_SRPM_RELEASE`), checked against
+toolchain-cpp's `GCC_VERSION` and linked as its `gcc`: the same GCC, but for
+`x86-64-v2` and without `libstdc++exp.a`, so `std::stacktrace` and C++26
+contracts would link locally but not in the CI. Moving to another
+toolchain-cpp version changes together `TOOLCHAIN_CPP_REF` in the CI, the
+prefixes of the presets and scripts if they change (a MAJOR version of
+toolchain-cpp, such as a new GCC), the developer documentation
+(`docs/README-DEVELOPER.md`) and this file; the CI takes the toolset's release
+from toolchain-cpp's `versions.sh`. Do
 not introduce Qt Widgets, MSVC, PostgreSQL, or new production dependencies
 without an approved OpenSpec change.
 
@@ -212,7 +222,10 @@ piped or redirected because the process has no standard console.
 
 In the Linux package (`deploy-linux.sh`, a tar.gz) the executable sits at the
 root with RUNPATH `$ORIGIN/lib`, and Qt libraries, plugins and QML
-modules live in `lib/`, so `basePath()` is the extracted directory. It must never
+modules live in `lib/`, so `basePath()` is the extracted directory. Only the
+files that need a bundled library get a run path: EL9's `patchelf` 0.15 breaks
+GCC 16.2.1's `libstdc++`, which needs only system libraries, and the package
+then crashes before `main`. It must never
 ship a `database.db` or `config.ini`. A QML module the views start importing must
 also be added to the QML copy list in the script (the Basic style is the only
 Controls style shipped). Verify a package with `--check-db` under
@@ -222,8 +235,10 @@ The self-contained executable (`scripts/build-static.sh`, the `static` preset
 and the `GAMBASSE_STATIC` option) is built on demand only, on the developer's
 machine. It is not part of the checks of every change, nor of the CI: a change
 is done without building it, unless it touches the static build itself. It
-links the static Qt kit of toolchain-cpp's `qt-static` component
-(`../toolchain-cpp/software/Qt/6.12.0-static`), one kit for every project. A Qt
+links the static Qt kit of toolchain-cpp's `qt-static-x86-64` component
+(`../toolchain-cpp/software/Qt/6.12.0-static-x86-64`, built for the x86-64
+baseline), one kit for every project; never its `qt-static` kit, built for
+`x86-64-v2`, whose Qt would refuse to start on an older CPU. A Qt
 module or plugin the application starts using is added to the component's list
 in a change of toolchain-cpp, and to the plugin list of `GAMBASSE_STATIC` in
 `CMakeLists.txt` (which, like the package, links no platform theme), without

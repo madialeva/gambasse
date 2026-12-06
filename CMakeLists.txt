@@ -23,9 +23,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTORCC ON)
 
 # The self-contained executables, Qt and the C++ runtime linked statically: for
-# Linux (static preset, scripts/build-static.sh) with toolchain-cpp's qt-static
-# kit and no run path, and for Windows (windows preset, scripts/build-windows.sh),
-# cross-built with its gcc-mingw and qt-mingw. Off for every other build.
+# Linux (static preset, scripts/build-static.sh) with toolchain-cpp's
+# qt-static-x86-64 kit, for any x86-64 CPU, and no run path, and for Windows
+# (windows preset, scripts/build-windows.sh), cross-built with its gcc-mingw and
+# qt-mingw. Off for every other build.
 option(GAMBASSE_STATIC "Build a self-contained executable with the static Qt kit" OFF)
 if(GAMBASSE_STATIC AND NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Windows)$")
     message(FATAL_ERROR "GAMBASSE_STATIC is only supported on Linux and Windows.")
@@ -42,7 +43,8 @@ endif()
 # GCC 16's libstdc++ is newer than the system's: the development executables and
 # the tests find it through their run path, and the Qt libraries they load share
 # it. The Linux package ships it instead (deploy-linux.sh), and the static
-# executable links it.
+# executable links it. In the CI the compiler is the system's gcc-toolset-16,
+# which links the system's libstdc++, and the run path finds nothing to load.
 if(NOT GAMBASSE_STATIC)
     execute_process(COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libstdc++.so
         OUTPUT_VARIABLE _gambasse_libstdcxx OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -74,8 +76,9 @@ if(GAMBASSE_STATIC)
         message(FATAL_ERROR
             "GAMBASSE_STATIC needs a static Qt, but the Qt found (${Qt6_DIR}) is not "
             "static. The static Qt is expected in "
-            "${_gambasse_parent_dir}/toolchain-cpp/software/Qt/6.12.0-static: install it "
-            "with ../toolchain-cpp/install.sh qt-static and configure with the static preset.")
+            "${_gambasse_parent_dir}/toolchain-cpp/software/Qt/6.12.0-static-x86-64: install "
+            "it with ../toolchain-cpp/install.sh qt-static-x86-64 and configure with the "
+            "static preset.")
     endif()
 endif()
 

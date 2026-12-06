@@ -14,8 +14,9 @@
 #   scripts/build-static.sh --check <executable>  only check <executable>
 #
 # On demand only: the native build, the tests, the Linux package and the CI do not
-# need it. The static Qt is toolchain-cpp's qt-static component, installed first
-# (../toolchain-cpp/install.sh qt-static).
+# need it. The static Qt is toolchain-cpp's qt-static-x86-64 component, built for the
+# x86-64 baseline so that the executable also runs on older CPUs, installed first
+# (../toolchain-cpp/install.sh qt-static-x86-64). Its qt-static kit is for x86-64-v2.
 #
 # Variables:
 #   SOFTWARE_DIR   toolchain-cpp's installation directory  [../toolchain-cpp/software]
@@ -92,12 +93,12 @@ case "${1:-}" in
     *) usage ;;
 esac
 
-# The modules Gambasse takes from the shared kit (toolchain-cpp's qt-static)
-qt_dir="$SOFTWARE_DIR/Qt/$QT_VERSION-static"
+# The modules Gambasse takes from the shared kit (toolchain-cpp's qt-static-x86-64)
+qt_dir="$SOFTWARE_DIR/Qt/$QT_VERSION-static-x86-64"
 for marker in lib/cmake/Qt6Sql plugins/sqldrivers/libqsqlite.a lib/cmake/Qt6Svg lib/cmake/Qt6Quick; do
     if [[ ! -e "$qt_dir/$marker" ]]; then
         echo "error: the static Qt in $qt_dir is missing or lacks $marker: run" \
-             "../toolchain-cpp/install.sh qt-static first" >&2
+             "../toolchain-cpp/install.sh qt-static-x86-64 first" >&2
         exit 1
     fi
 done
