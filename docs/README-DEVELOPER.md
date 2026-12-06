@@ -46,32 +46,41 @@ data is preserved.
 
 ## Requirements
 
-- [toolchain-cpp](https://github.com/madialeva/toolchain-cpp) `v0.2.0`, cloned
+- [toolchain-cpp](https://github.com/madialeva/toolchain-cpp) `v0.3.0`, cloned
   next to this repository (`../toolchain-cpp`). It builds and installs, without
   root, in its own `software/` directory, the toolchain of the project:
-  - `gcc`: GCC 16.2.0 built from the GNU sources (C++26);
+  - `gcc`: GCC 16.2.1 (C++26), built for any x86-64 CPU from the sources of
+    the system's `gcc-toolset-16` (Enterprise Linux 9), which builds it and
+    must be installed first, as root (`dnf install gcc-toolset-16-gcc-c++`);
   - `qt`: the Qt 6.12.0 desktop kit, with the `qmllint`/`qmlformat` tools;
-  - `qt-static` (optional, see Static build): a static Qt 6.12.0 for the
-    self-contained executable.
+  - `qt-static-x86-64` (optional, see Static build): a static Qt 6.12.0 for
+    the self-contained executable, built for any x86-64 CPU (its `qt-static`
+    kit is for `x86-64-v2` CPUs only, and is not used).
 
   What each component needs from the system (disk, time, development
   packages) is in toolchain-cpp's README and `docs/toolchain.md`. The same
   clone serves the maintainer's other projects.
 - CMake 3.25+ and Ninja.
-- Linux deployment: `patchelf`, `ldd` and `objdump` besides the tools above.
+- Linux deployment: `patchelf`, `ldd`, `readelf` and `objdump` besides the
+  tools above.
 - Windows executable (optional, see Windows build): toolchain-cpp's
-  `gcc-mingw` (the GCC 16.2.0 cross compiler for Windows) and `qt-mingw` (a
+  `gcc-mingw` (the GCC 16.2.1 cross compiler for Windows) and `qt-mingw` (a
   static Qt 6.12.0 for Windows).
 
-The CI builds with the same GCC (the `gcc:16.2.0-trixie` image, checked
-against the pinned toolchain-cpp) and the same Qt, which it installs with
-toolchain-cpp at the same version.
+The CI builds in an Oracle Linux 9 container with the same GCC: the release
+of `gcc-toolset-16` whose sources toolchain-cpp's `gcc` is built from,
+installed with `dnf` and checked against the pinned toolchain-cpp. It installs
+the same Qt with toolchain-cpp at the same version. The toolset builds for
+`x86-64-v2` CPUs and lacks `libstdc++exp.a`, so `std::stacktrace` and C++26
+contracts would link locally but not in the CI; the project uses neither.
 
 ## Linux development
 
 ```sh
+# once: the system's GCC 16, which builds toolchain-cpp's gcc (as root)
+sudo dnf install gcc-toolset-16-gcc-c++
 # once: toolchain-cpp next to this repository, with the native components
-git clone --branch v0.2.0 https://github.com/madialeva/toolchain-cpp.git ../toolchain-cpp
+git clone --branch v0.3.0 https://github.com/madialeva/toolchain-cpp.git ../toolchain-cpp
 ../toolchain-cpp/install.sh gcc qt
 
 cmake --preset native
@@ -170,7 +179,7 @@ toolchain-cpp, see Requirements) and creates
 `deploy-linux/gambasse-<version>-linux-x86_64.tar.gz` (the version comes from
 `CMakeLists.txt`) plus the extracted directory beside it. The plugins and QML
 modules come from the same Qt the build used. It needs `cmake`, `ninja`,
-`patchelf`, `ldd` and `objdump`.
+`patchelf`, `ldd`, `readelf` and `objdump`.
 
 ```text
 gambasse-<version>-linux-x86_64/
@@ -194,6 +203,9 @@ the executable bit, so users only extract it and double-click `Gambasse`.
 The graphics stack (OpenGL/EGL, X11/xcb core, fontconfig, FreeType, HarfBuzz,
 GLib, D-Bus), glibc and `libgcc_s` are not bundled; every desktop provides
 them. GCC 16's `libstdc++` is bundled in `lib/`, because the systems' is older.
+Only the files that need a bundled library get a run path to `lib/`; the rest,
+`libstdc++` among them, are copied untouched, since `patchelf` 0.15 breaks
+GCC 16.2.1's `libstdc++`.
 The minimum target system is set by the highest glibc version the package
 needs: the script prints it at the end (glibc 2.34, which covers Ubuntu 22.04+,
 Debian 12+, Fedora 35+ and RHEL 9+).
@@ -209,8 +221,8 @@ Core 2 or an AMD Phenom. It is built on demand on the developer's machine only:
 the CI, the tests and the Linux package do not use it.
 
 ```sh
-../toolchain-cpp/install.sh qt-static   # once: the static Qt kit
-scripts/build-static.sh                 # build-static/dist/Gambasse
+../toolchain-cpp/install.sh qt-static-x86-64   # once: the static Qt kit for any x86-64 CPU
+scripts/build-static.sh                        # build-static/dist/Gambasse
 ```
 
 The script builds with the `static` preset (`build-static`, Release, no
