@@ -22,14 +22,15 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
-    # GCC built from the GNU sources with the options of toolchain-cpp's gcc
-    # component, which builds it locally: the same compiler on both sides.
-    container: gcc:16.2.0-trixie
+    # Oracle Linux 9, where toolchain-cpp builds its native compiler: the CI
+    # installs the release of the system's gcc-toolset-16 whose sources that
+    # compiler is built from, so both sides have the same GCC.
+    container: oraclelinux:9
     env:
       QT_QPA_PLATFORM: offscreen
       # The version of toolchain-cpp gambasse pins, and the components of the
-      # native build (gcc comes from the image, linked below).
-      TOOLCHAIN_CPP_REF: v0.2.0
+      # native build (gcc is the toolset, linked below).
+      TOOLCHAIN_CPP_REF: v0.3.0
       TOOLCHAIN_CPP_COMPONENTS: qt
     # gambasse and toolchain-cpp are checked out side by side, as in local work:
     # the presets name the toolchain from gambasse's parent directory.
@@ -38,6 +39,12 @@ jobs:
         shell: bash
         working-directory: gambasse
     steps:
+      # Before the checkouts, so that they are git clones. gambasse's directory
+      # does not exist yet.
+      - name: Install git
+        working-directory: .
+        run: dnf install --assumeyes git
+
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -62,37 +69,38 @@ jobs:
         if: github.event_name == 'push'
         run: sh scripts/check-branch-version.sh "${GITHUB_REF_NAME}"
 
-      # The GCC of the pinned toolchain-cpp, so that the local compiler and this
-      # image cannot drift apart.
-      - name: Check the compiler against toolchain-cpp
-        run: |
-          source ../toolchain-cpp/versions.sh
-          actual="$(g++ -dumpfullversion)"
-          if [[ "$actual" != "$GCC_VERSION" ]]; then
-            echo "::error::The image has GCC $actual, but toolchain-cpp $TOOLCHAIN_CPP_REF has GCC" \
-                 "$GCC_VERSION: change the image tag and TOOLCHAIN_CPP_REF together"
-            exit 1
-          fi
-          echo "GCC $actual, as toolchain-cpp $TOOLCHAIN_CPP_REF"
-
-      # Build tools, Python for aqtinstall, and the libraries Qt takes from the
-      # system to build and to run the tests offscreen.
+      # The release of gcc-toolset-16 that toolchain-cpp's native compiler is
+      # built from (its versions.sh), not the latest: Oracle's repository keeps
+      # every release. Then the build tools, Python for aqtinstall, and the
+      # libraries Qt takes from the system to build and to run the tests
+      # offscreen. Ninja is only in CodeReady Builder. The toolset's package
+      # names the cache below.
       - name: Install the system packages
         run: |
-          apt-get update
-          apt-get install --yes --no-install-recommends \
-            cmake ninja-build python3-venv \
-            libgl-dev libegl-dev libxkbcommon-dev libfontconfig1 libfreetype6 \
-            libglib2.0-0t64 libdbus-1-3
+          source ../toolchain-cpp/versions.sh
+          toolset_package="gcc-toolset-$GCC_TOOLSET-gcc-c++-$GCC_VERSION-$GCC_SRPM_RELEASE"
+          dnf install --assumeyes --enablerepo=ol9_codeready_builder \
+            "$toolset_package" cmake ninja-build python3 diffutils \
+            mesa-libGL-devel mesa-libEGL-devel libxkbcommon-devel \
+            fontconfig freetype glib2 dbus-libs
+          echo "TOOLSET_PACKAGE=$toolset_package" >>"$GITHUB_ENV"
 
-      # The image has GCC in /usr/local: toolchain-cpp's gcc component takes a
-      # link to it as installed, so nothing builds GCC here. The link stays out
-      # of the cache.
-      - name: Link the image's GCC as toolchain-cpp's native compiler
+      # The toolset's GCC, checked against the pinned toolchain-cpp so that the
+      # local compiler and this one cannot drift apart, stands for toolchain-cpp's
+      # native compiler: nothing builds GCC here. The link stays out of the cache.
+      - name: Link the toolset's GCC as toolchain-cpp's native compiler
         run: |
           source ../toolchain-cpp/versions.sh
+          toolset="/opt/rh/gcc-toolset-$GCC_TOOLSET/root/usr"
+          actual="$("$toolset/bin/g++" -dumpfullversion)"
+          if [[ "$actual" != "$GCC_VERSION" ]]; then
+            echo "::error::gcc-toolset-$GCC_TOOLSET has GCC $actual, but toolchain-cpp" \
+                 "$TOOLCHAIN_CPP_REF has GCC $GCC_VERSION"
+            exit 1
+          fi
           mkdir -p ../toolchain-cpp/software
-          ln -sfn /usr/local "../toolchain-cpp/software/gcc-$GCC_VERSION"
+          ln -sfn "$toolset" "../toolchain-cpp/software/gcc-$GCC_VERSION"
+          echo "GCC $actual of gcc-toolset-$GCC_TOOLSET, as toolchain-cpp $TOOLCHAIN_CPP_REF"
 
       # Qt in toolchain-cpp/software, where the presets look for it. Saved right
       # after installing, so that a run with failing tests keeps it.
@@ -103,7 +111,7 @@ jobs:
           path: |
             toolchain-cpp/software
             !toolchain-cpp/software/gcc-*
-          key: toolchain-cpp-${{ env.TOOLCHAIN_CPP_REF }}-gcc-16.2.0-trixie-${{ env.TOOLCHAIN_CPP_COMPONENTS }}
+          key: toolchain-cpp-${{ env.TOOLCHAIN_CPP_REF }}-${{ env.TOOLSET_PACKAGE }}-${{ env.TOOLCHAIN_CPP_COMPONENTS }}
 
       # The downloads and aqt's environment only serve to install: out of the cache.
       - name: Install the toolchain
