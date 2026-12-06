@@ -7,7 +7,7 @@
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build-linux",
       "cacheVariables": {
-        "CMAKE_CXX_COMPILER": "${sourceParentDir}/toolchain-cpp/software/gcc-16.2.0/bin/g++",
+        "CMAKE_CXX_COMPILER": "${sourceParentDir}/toolchain-cpp/software/gcc-16.2.1/bin/g++",
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_PREFIX_PATH": "${sourceParentDir}/toolchain-cpp/software/Qt/6.12.0/gcc_64"
       }
@@ -23,13 +23,13 @@
     },
     {
       "name": "static",
-      "displayName": "Self-contained Linux executable (GCC 16.2, static Qt 6.12 from toolchain-cpp)",
+      "displayName": "Self-contained Linux executable for any x86-64 CPU (GCC 16.2, static Qt 6.12 for the x86-64 baseline from toolchain-cpp)",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build-static",
       "cacheVariables": {
-        "CMAKE_CXX_COMPILER": "${sourceParentDir}/toolchain-cpp/software/gcc-16.2.0/bin/g++",
+        "CMAKE_CXX_COMPILER": "${sourceParentDir}/toolchain-cpp/software/gcc-16.2.1/bin/g++",
         "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_PREFIX_PATH": "${sourceParentDir}/toolchain-cpp/software/Qt/6.12.0-static",
+        "CMAKE_PREFIX_PATH": "${sourceParentDir}/toolchain-cpp/software/Qt/6.12.0-static-x86-64",
         "GAMBASSE_STATIC": "ON",
         "BUILD_TESTING": "OFF"
       }

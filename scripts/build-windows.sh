@@ -19,13 +19,13 @@
 #
 # Variables:
 #   SOFTWARE_DIR   toolchain-cpp's installation directory  [../toolchain-cpp/software]
-#   GCC_VERSION    release of the cross compiler           [16.2.0]
+#   GCC_VERSION    release of the cross compiler           [16.2.1]
 #   QT_VERSION     Qt release                              [6.12.0]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SOFTWARE_DIR="${SOFTWARE_DIR:-$ROOT/../toolchain-cpp/software}"
-GCC_VERSION="${GCC_VERSION:-16.2.0}"
+GCC_VERSION="${GCC_VERSION:-16.2.1}"
 QT_VERSION="${QT_VERSION:-6.12.0}"
 
 TOOLS="$SOFTWARE_DIR/gcc-$GCC_VERSION-mingw/bin/x86_64-w64-mingw32"
