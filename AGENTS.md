@@ -304,7 +304,7 @@ host's fonts to the application: to see only the embedded font, point
 ## GitHub workflow (issues, branches, PRs)
 
 There is no `main`/`master`. The long-lived, default branch is
-`develop/vX.Y.Z` (for example `develop/v1.0.0`), which holds the version
+`develop/vX.Y.Z` (for example `develop/v2.0.0`), which holds the version
 currently under development. Releasing cuts `release/vX.Y.Z` from it and tags
 `vX.Y.Z`; hotfixes bump the patch digit. When a new cycle starts,
 `develop/vX.Y.Z` is created from the released tag and becomes the default

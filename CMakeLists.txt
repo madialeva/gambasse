@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(Gambasse VERSION 1.0.0 LANGUAGES CXX)
+project(Gambasse VERSION 2.0.0 LANGUAGES CXX)
 
 # The compiler of the project: GCC 16 or later (toolchain-cpp's gcc, and its
 # gcc-mingw cross compiler for Windows, AGENTS.md), checked before anything is
