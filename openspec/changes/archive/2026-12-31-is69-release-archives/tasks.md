@@ -25,7 +25,9 @@
 
 ## 4. Validación
 
-- [ ] 4.1 El usuario extrae el `.zip` en un Windows real y el `.tar.gz` en un Linux de escritorio, abre la aplicación con doble clic siguiendo el `LEEME` y da el visto bueno.
+- [x] 4.1 El usuario extrae el `.zip` en un Windows real y el `.tar.gz` en un Linux de escritorio, abre la aplicación con doble clic siguiendo el `LEEME` y da el visto bueno.
+
+  Resultado: el usuario probó los dos comprimidos de la versión 2.0.0 y dio el visto bueno.
 
 ## Workflow follow-up
 
