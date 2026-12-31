@@ -236,7 +236,8 @@ environment: `--check-db` must create and migrate the database.
 Like the package, the executable keeps `config.ini`, `database.db` and
 `fotos/` beside itself, and it creates the database on first run. It takes
 50 MB without symbols. Only libraries of the operating system stay dynamic:
-glibc 2.34 or later, OpenGL/EGL, X11/xcb and xkbcommon, fontconfig, freetype
+glibc 2.35 or later (or the 2.34 of RHEL 9 and its derivatives, which has the
+2.35 symbol the executable needs), OpenGL/EGL, X11/xcb and xkbcommon, fontconfig, freetype
 and zlib. On a minimal Ubuntu 24.04 these packages are enough (Mesa renders in
 software when there is no GPU driver):
 
@@ -252,6 +253,55 @@ fonts-dejavu-core
 The executable is built without ICU, which the application does not need: it
 sorts the patient list with an order of its own (see Internationalization), the
 same as the development build's on every system.
+
+## Release archives
+
+What a release publishes are the two self-contained executables, each in an
+archive for end users:
+
+```sh
+scripts/package-release.sh   # dist/: the two archives and SHA256SUMS
+```
+
+```text
+gambasse-<version>-linux-x86_64.tar.gz    Gambasse, LEEME-linux.txt, licenses/
+gambasse-<version>-windows-x86_64.zip     Gambasse.exe, LEEME-windows.txt, licenses/
+```
+
+The script always builds both executables first (see Windows build and Static
+build, whose components it needs), so it takes a few minutes. It then extracts
+the archives, checks that they hold only those files, with no `database.db` or
+`config.ini`, and tries `--check-db` in each one, under Wine for Windows (without
+Wine it warns and skips that trial). `dist/` changes only when everything passes.
+It also needs `python3`, `zip` and `unzip`.
+
+The end-user instructions are in `packaging/linux/` and `packaging/windows/`, in
+Spanish, Portuguese and English. `LEEME-linux.txt` is also the one of the
+`deploy-linux.sh` package, so its list of system libraries covers both. The
+licenses come from this repository and from the sources toolchain-cpp keeps in
+`software/src`: `scripts/make-qt-notices.py` writes the notices of the
+third-party components of Qt from its attribution files, and fails if the text of
+a license is missing.
+
+`deploy-linux.sh` gives its archive the same name, in `deploy-linux/`: that one
+has shared libraries and no `licenses/`, and is not published. Only `dist/` is.
+
+To publish the version `X.Y.Z` that `develop/vX.Y.Z` holds:
+
+1. Create `release/vX.Y.Z` from `develop/vX.Y.Z`, push it and wait for its CI.
+2. On that branch, with no local changes, run `scripts/package-release.sh`.
+3. Try both archives on a real Windows and a real Linux desktop, extracting them
+   and opening the application with a double click.
+4. Create the release as a draft, with the notes for end users:
+
+   ```sh
+   gh release create vX.Y.Z --draft --target release/vX.Y.Z \
+     --title "Gambasse X.Y.Z" --notes-file <notes.md> \
+     dist/gambasse-X.Y.Z-linux-x86_64.tar.gz \
+     dist/gambasse-X.Y.Z-windows-x86_64.zip dist/SHA256SUMS
+   ```
+
+5. Review the draft on GitHub and publish it, which creates the tag `vX.Y.Z`.
 
 ## Diagnostics
 
@@ -309,4 +359,6 @@ See [LICENSE.md](../LICENSE.md) and the `License` section in
 [README.md](../README.md). When distributing the self-contained Linux or
 Windows executables (which link Qt statically under LGPL v3), ship the LGPL
 text and Qt's notices alongside the binary, and preserve the embedded font
-notice (`resources/fonts/OFL.txt` for Noto Sans under SIL OFL 1.1).
+notice (`resources/fonts/OFL.txt` for Noto Sans under SIL OFL 1.1). The
+archives of `scripts/package-release.sh` include all of them in `licenses/`:
+distribute those, never a bare executable.
