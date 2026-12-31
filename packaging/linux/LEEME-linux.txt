@@ -4,66 +4,81 @@ GAMBASSE - Linux (64 bits)
 [ES] CÓMO ARRANCAR
   1. Extraiga el archivo .tar.gz (clic derecho -> "Extraer aquí").
   2. Abra la carpeta extraída y haga doble clic en "Gambasse".
-     Si el gestor de archivos le pregunta, elija "Ejecutar".
+     Si el sistema le pide autorización, elija "Ejecutar" o "Permitir
+     ejecutar". Solo hace falta la primera vez.
      También puede abrir una terminal en la carpeta y escribir:  ./Gambasse
-  No hace falta instalar nada ni ser administrador.
+  No es necesario ser administrador.
 
   Los datos (base de datos "database.db", fotos en "fotos/" y la
   configuración "config.ini") se guardan en esta misma carpeta. Para hacer
   una copia de seguridad o llevar el programa a otro equipo, copie la
   carpeta entera. Se crean la primera vez que se usa el programa.
 
-  Requisitos: un Linux de 64 bits con escritorio gráfico y glibc 2.34 o
-  superior (Ubuntu 22.04, Debian 12, Fedora 35, RHEL/Alma/Rocky 9 o
-  posteriores).
+  Requisitos: un Linux de 64 bits con escritorio gráfico: Ubuntu 22.04,
+  Debian 12, Fedora 36, RHEL/Alma/Rocky 9 o posteriores.
 
-  Si el programa no arranca y habla de una librería que falta, instale estos
-  paquetes y vuelva a intentarlo:
-    Debian/Ubuntu:  sudo apt install libgl1 libopengl0 libegl1 libfontconfig1 \
-                    libfreetype6 libharfbuzz0b libglib2.0-0 libdbus-1-3 \
-                    libx11-6 libx11-xcb1 libxcb1
-    Fedora:         sudo dnf install mesa-libGL mesa-libEGL libglvnd-opengl \
-                    fontconfig freetype harfbuzz glib2 dbus-libs libX11 libxcb
+  Si al hacer doble clic no ocurre nada, puede faltar una librería del
+  sistema. Abra una terminal, instale estos paquetes (esto sí requiere
+  permisos de administrador) y vuelva a intentarlo:
+
+  Debian/Ubuntu:
+    sudo apt install libxcb-cursor0 libxcb-icccm4 libxcb-util1 libxcb-image0 \
+      libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-render0 \
+      libxcb-shape0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxcb-xkb1 \
+      libxcb-glx0 libxcb1 libx11-xcb1 libx11-6 libxkbcommon-x11-0 \
+      libxkbcommon0 libopengl0 libegl1 libgl1 libfontconfig1 libfreetype6 \
+      libharfbuzz0b libglib2.0-0 libdbus-1-3 zlib1g
+
+  Fedora:
+    sudo dnf install xcb-util-cursor xcb-util-wm xcb-util xcb-util-image \
+      xcb-util-keysyms xcb-util-renderutil libxcb libX11 libX11-xcb \
+      libxkbcommon libxkbcommon-x11 libglvnd-opengl libglvnd-egl \
+      libglvnd-glx mesa-libGL mesa-libEGL fontconfig freetype harfbuzz \
+      glib2 dbus-libs zlib
+
   En un equipo muy antiguo o sin aceleración gráfica, pruebe:
     QT_QUICK_BACKEND=software ./Gambasse
 
 [PT] COMO ARRANCAR
   1. Extraia o ficheiro .tar.gz (clique com o botão direito -> "Extrair aqui").
   2. Abra a pasta extraída e faça duplo clique em "Gambasse".
-     Se o gestor de ficheiros perguntar, escolha "Executar".
+     Se o sistema pedir autorização, escolha "Executar" ou "Permitir
+     executar". Só é preciso na primeira vez.
      Também pode abrir um terminal na pasta e escrever:  ./Gambasse
-  Não é preciso instalar nada nem ser administrador.
+  Não é preciso ser administrador.
 
   Os dados (base de dados "database.db", fotografias em "fotos/" e a
   configuração "config.ini") ficam nesta mesma pasta. Para fazer uma cópia
   de segurança ou levar o programa para outro computador, copie a pasta
   inteira. São criados na primeira vez que o programa é usado.
 
-  Requisitos: um Linux de 64 bits com ambiente gráfico e glibc 2.34 ou
-  superior (Ubuntu 22.04, Debian 12, Fedora 35, RHEL/Alma/Rocky 9 ou
-  posteriores).
+  Requisitos: um Linux de 64 bits com ambiente gráfico: Ubuntu 22.04,
+  Debian 12, Fedora 36, RHEL/Alma/Rocky 9 ou posteriores.
 
-  Se o programa não arrancar e indicar uma biblioteca em falta, instale
-  estes pacotes e tente de novo (comandos na secção [ES]).
+  Se nada acontecer ao fazer duplo clique, pode faltar uma biblioteca do
+  sistema. Abra um terminal, instale os pacotes com o comando da secção [ES]
+  (requer permissões de administrador) e tente de novo.
   Num computador muito antigo ou sem aceleração gráfica, experimente:
     QT_QUICK_BACKEND=software ./Gambasse
 
 [EN] HOW TO START
   1. Extract the .tar.gz archive (right click -> "Extract Here").
   2. Open the extracted folder and double-click "Gambasse".
-     If the file manager asks, choose "Run".
+     If the system asks for authorization, choose "Run" or "Allow
+     executing". This is only needed the first time.
      Or open a terminal in the folder and type:  ./Gambasse
-  Nothing to install and no administrator rights needed.
+  No administrator rights needed.
 
   The data (the "database.db" database, photos in "fotos/" and the
   "config.ini" settings) is stored in this same folder. To back it up or
   move the program to another computer, copy the whole folder. They are
   created the first time the program is used.
 
-  Requirements: a 64-bit Linux with a graphical desktop and glibc 2.34 or
-  newer (Ubuntu 22.04, Debian 12, Fedora 35, RHEL/Alma/Rocky 9 or later).
+  Requirements: a 64-bit Linux with a graphical desktop: Ubuntu 22.04,
+  Debian 12, Fedora 36, RHEL/Alma/Rocky 9 or later.
 
-  If the program does not start and names a missing library, install the
-  packages listed in the [ES] section and try again.
+  If nothing happens on double click, a system library may be missing. Open
+  a terminal, install the packages with the command in the [ES] section
+  (this does need administrator rights) and try again.
   On a very old computer or without graphics acceleration, try:
     QT_QUICK_BACKEND=software ./Gambasse
