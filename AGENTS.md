@@ -308,9 +308,12 @@ host's fonts to the application: to see only the embedded font, point
 - Conversation with the user in Spanish.
 - Prefer durable context in repo files (this AGENTS.md) over internal agent
   memory, so it survives clones/moves of the repository.
-- This file is versioned in the repository as durable context. `openspec/`,
-  `.opencode/`, and `.claude/` stay private working material: they are
-  git-ignored and NOT published. Do not reference them from published files
+- This file and `openspec/` are versioned in the repository as durable context:
+  the specs, and the changes from #69 on (those of 1.0.0, the migration from the
+  original application, were deleted and only their specs remain). They are
+  public: no personal data, credentials or paths of the developer's machine.
+  `.agents/`, `.opencode/` and `.claude/` stay private working material: they
+  are git-ignored and NOT published. Do not reference them from published files
   (README, README_es.md, docs/README-DEVELOPER.md, ...). The public project
   description lives in `README.md` (English) and `README_es.md` (Spanish) —
   keep both language versions synchronized whenever the plan changes visibly,
@@ -344,8 +347,8 @@ Each OpenSpec change is tracked on GitHub with this cycle:
    history follows the tasks:
    - The agent commits a group as soon as all its tasks are done and
      `ctest --preset native` passes; the commit carries the group's code,
-     tests and documentation. `openspec/` is not versioned, so the planning
-     artifacts and the `tasks.md` checkboxes stay out of the commits.
+     tests and documentation, and its checkboxes in `tasks.md`. The commit of
+     the first group also adds the approved planning artifacts.
    - The title starts with the issue as `[is<n>]`, so the commits of an
      issue are easy to follow later, then an English summary of the group
      and its number, for example
@@ -358,10 +361,9 @@ Each OpenSpec change is tracked on GitHub with this cycle:
      `Co-Authored-By` trailers, no "Generated with" lines.
 5. Once the user validates the change, and before any PR, the agent archives
    it on the same branch: syncs its delta specs into `openspec/specs/` and
-   moves it to `openspec/changes/archive/YYYY-MM-DD-is<n>-<slug>/`. Whatever
-   the archiving changes outside `openspec/` is the last commit of the branch
-   (`[is<n>] Archive the <slug> change`); when nothing does, there is no such
-   commit. Then it reviews the change's Non-Goals: for each line leaving
+   moves it to `openspec/changes/archive/YYYY-MM-DD-is<n>-<slug>/`. That is
+   the last commit of the branch (`[is<n>] Archive the <slug> change`). Then it
+   reviews the change's Non-Goals: for each line leaving
    useful pending work, it creates a follow-up issue explaining the pending
    scope, linking the archived change, and keeping the relation to the
    original Non-Goal.

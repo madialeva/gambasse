@@ -43,7 +43,6 @@ CMakeLists.txt.user.*
 .agents/
 .claude/
 .opencode/
-openspec/
 CLAUDE.md
 
 # Configuración local
