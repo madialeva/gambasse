@@ -10,6 +10,7 @@ CMakeUserPresets.json
 # Deploy / empaquetado
 deploy/
 deploy-linux/
+dist/
 build-deploy/
 
 # Qt / MOC / UIC / RCC generados
@@ -42,7 +43,6 @@ CMakeLists.txt.user.*
 .agents/
 .claude/
 .opencode/
-openspec/
 CLAUDE.md
 
 # Configuración local

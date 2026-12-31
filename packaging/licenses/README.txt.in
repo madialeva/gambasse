@@ -1,0 +1,29 @@
+GAMBASSE @VERSION@ - LICENSES AND NOTICES
+=====================================
+
+Gambasse is released under the MIT License (Gambasse-MIT.txt).
+Source code: https://github.com/madialeva/gambasse (tag v@VERSION@)
+
+This program uses the Qt Toolkit @QT_VERSION@, under the GNU Lesser General Public
+License version 3 (LGPL-3.0.txt, which supplements GPL-3.0.txt).
+Copyright (C) The Qt Company Ltd. and other contributors.
+Qt is linked statically and has not been modified. Its complete source code is
+available from The Qt Company:
+  https://download.qt.io/archive/qt/@QT_SERIES@/@QT_VERSION@/submodules/
+  https://download.qt.io/official_releases/qt/@QT_SERIES@/@QT_VERSION@/submodules/
+  (qtbase, qtdeclarative, qtsvg)
+
+You may modify Qt and link this program again with your version of it. All that
+is needed is public: the source code of Gambasse, with its build scripts
+(scripts/build-static.sh, scripts/build-windows.sh and
+docs/README-DEVELOPER.md), and the scripts that build Qt and the compiler:
+  https://github.com/madialeva/toolchain-cpp (@TOOLCHAIN_CPP_REF@)
+Reverse engineering for debugging such modifications is permitted.
+
+Files in this folder:
+  Gambasse-MIT.txt               license of Gambasse
+  LGPL-3.0.txt, GPL-3.0.txt      license of Qt
+  Qt-third-party-notices.txt     components included in Qt
+  NotoSans-OFL.txt               license of the embedded font, Noto Sans
+  GCC-runtime-exception.txt      the GCC runtime (libstdc++, libgcc), linked
+                                 under GPL-3.0 with this exception

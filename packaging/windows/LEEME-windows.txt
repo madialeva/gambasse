@@ -1,0 +1,64 @@
+GAMBASSE - Windows (64 bits)
+============================
+
+[ES] CÓMO ARRANCAR
+  1. Extraiga el archivo .zip (clic derecho -> "Extraer todo...") en una
+     carpeta suya, por ejemplo Documentos. No abra el programa desde dentro
+     del .zip ni lo ponga en "Archivos de programa".
+  2. Abra la carpeta extraída y haga doble clic en "Gambasse.exe".
+     Si Windows muestra "Windows protegió su PC", pulse "Más información" y
+     después "Ejecutar de todas formas".
+  No hace falta instalar nada ni ser administrador.
+
+  Los datos (base de datos "database.db", fotos en "fotos" y la
+  configuración "config.ini") se guardan en esta misma carpeta. Para hacer
+  una copia de seguridad o llevar el programa a otro equipo, copie la
+  carpeta entera. Se crean la primera vez que se usa el programa.
+
+  Para actualizar una versión anterior: copie primero toda la carpeta como
+  respaldo, sustituya "gambasse.exe" por el nuevo "Gambasse.exe" y, si
+  existe, borre la carpeta "lib". Sus datos se conservan.
+
+  Requisitos: Windows 10 (versión 1809) o posterior, de 64 bits.
+
+[PT] COMO ARRANCAR
+  1. Extraia o ficheiro .zip (clique com o botão direito -> "Extrair
+     tudo...") para uma pasta sua, por exemplo Documentos. Não abra o
+     programa dentro do .zip nem o coloque em "Programas".
+  2. Abra a pasta extraída e faça duplo clique em "Gambasse.exe".
+     Se o Windows mostrar "O Windows protegeu o seu PC", clique em "Mais
+     informações" e depois em "Executar mesmo assim".
+  Não é preciso instalar nada nem ser administrador.
+
+  Os dados (base de dados "database.db", fotografias em "fotos" e a
+  configuração "config.ini") ficam nesta mesma pasta. Para fazer uma cópia
+  de segurança ou levar o programa para outro computador, copie a pasta
+  inteira. São criados na primeira vez que o programa é usado.
+
+  Para atualizar uma versão anterior: copie primeiro toda a pasta como
+  segurança, substitua "gambasse.exe" pelo novo "Gambasse.exe" e, se
+  existir, apague a pasta "lib". Os seus dados são conservados.
+
+  Requisitos: Windows 10 (versão 1809) ou posterior, de 64 bits.
+
+[EN] HOW TO START
+  1. Extract the .zip archive (right click -> "Extract All...") to a folder
+     of your own, such as Documents. Do not open the program from inside the
+     .zip or put it in "Program Files".
+  2. Open the extracted folder and double-click "Gambasse.exe".
+     If Windows shows "Windows protected your PC", click "More info" and
+     then "Run anyway".
+  Nothing to install and no administrator rights needed.
+
+  The data (the "database.db" database, photos in "fotos" and the
+  "config.ini" settings) is stored in this same folder. To back it up or
+  move the program to another computer, copy the whole folder. They are
+  created the first time the program is used.
+
+  To update an older version: first copy the whole folder as a backup,
+  replace "gambasse.exe" with the new "Gambasse.exe" and, if there is one,
+  delete the "lib" folder. Your data is kept.
+
+  Requirements: 64-bit Windows 10 (version 1809) or later.
+
+Licenses: see the "licenses" folder.
